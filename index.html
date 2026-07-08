@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk With Me - Realtime Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Using Cormorant Garamond for display and Inter for body, matching the editorial aesthetic -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="app-container">
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">
+            <i data-lucide="moon"></i>
+        </button>
+
+        <!-- Login Screen: Cream Feature Card on Cream Canvas -->
+        <div id="login-screen" class="feature-card active">
+            <div class="logo-container">
+                <!-- Spike-mark logo representation -->
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" class="spike-mark">
+                    <path d="M12 2v20M17 5l-10 14M7 5l10 14M2 12h20" />
+                </svg>
+                <h1 class="display-xl">Talk With Me</h1>
+                <p class="body-md">Instant, ephemeral, serverless chat.</p>
+            </div>
+
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username" class="title-sm">Display Name</label>
+                    <input type="text" id="username" class="text-input" placeholder="Enter your name" required
+                        autocomplete="off">
+                </div>
+
+                <div class="input-group">
+                    <label for="room" class="title-sm">Room ID</label>
+                    <input type="text" id="room" class="text-input" placeholder="e.g. secret-base" required
+                        autocomplete="off">
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Join Talk With Me
+                </button>
+            </form>
+        </div>
+
+        <!-- Chat Screen: Dark Product Mockup -->
+        <div id="chat-screen" class="product-mockup-card-dark hidden">
+            <header class="chat-header">
+                <div class="header-info">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" class="spike-mark-small">
+                        <path d="M12 2v20M17 5l-10 14M7 5l10 14M2 12h20" />
+                    </svg>
+                    <div class="header-text">
+                        <h2 id="room-title" class="display-sm">Room</h2>
+                        <button id="btn-online-status" class="status-btn" title="View Online Users">
+                            <span class="online-dot"></span>
+                            <span id="online-count-text">Online: 1</span>
+                        </button>
+                    </div>
+                </div>
+                <button id="leave-btn" class="btn-icon" title="Leave Room">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </header>
+
+            <div class="messages-container" id="messages">
+                <div class="system-message">Waiting for connection...</div>
+            </div>
+
+            <!-- Online Users Modal -->
+            <div id="online-users-modal" class="online-modal hidden">
+                <div class="online-modal-header">
+                    <h3>People in Room</h3>
+                    <button type="button" id="btn-close-online" class="btn-icon">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div id="online-users-list" class="online-users-list">
+                    <!-- User items will be injected here -->
+                </div>
+            </div>
+
+            <button type="button" id="btn-jump-bottom" class="btn-jump-bottom hidden" title="Jump to recent">
+                <i data-lucide="arrow-down"></i>
+                <span>Jump to recents</span>
+            </button>
+
+            <div id="typing-indicator" class="typing-indicator hidden">
+                <span id="typing-users"></span> typing...
+            </div>
+
+            <div id="image-preview-container" class="image-preview-container hidden">
+                <img id="image-preview" src="" alt="Preview">
+                <button type="button" id="btn-remove-image" class="btn-remove-image" title="Remove image">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div id="reply-preview-container" class="reply-preview-container hidden">
+                <div class="reply-preview-content">
+                    <div class="reply-preview-sender" id="reply-preview-sender">Replying to User</div>
+                    <div class="reply-preview-text" id="reply-preview-text">Message text...</div>
+                </div>
+                <button type="button" id="btn-cancel-reply" class="btn-cancel-reply" title="Cancel Reply">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <form id="message-form" class="rich-input-container">
+                <div id="command-menu" class="command-menu hidden">
+                    <div class="command-item active" id="cmd-imagine">
+                        <div class="command-icon"><i data-lucide="image"></i></div>
+                        <div class="command-details">
+                            <div class="command-name">/imagine</div>
+                            <div class="command-desc">Generate an AI image with Nvidia Flux</div>
+                        </div>
+                    </div>
+                </div>
+                <textarea id="message-input" class="rich-textarea" rows="1" placeholder="Write a message..."></textarea>
+                <div class="rich-toolbar">
+                    <div class="toolbar-left">
+                        <button type="button" id="btn-bold" class="toolbar-btn" title="Bold"><i
+                                data-lucide="bold"></i></button>
+                        <button type="button" id="btn-italic" class="toolbar-btn" title="Italic"><i
+                                data-lucide="italic"></i></button>
+                        <button type="button" id="btn-strike" class="toolbar-btn" title="Strikethrough"><i
+                                data-lucide="strikethrough"></i></button>
+                        <div class="toolbar-divider"></div>
+                        <button type="button" id="btn-link" class="toolbar-btn" title="Link"><i
+                                data-lucide="link"></i></button>
+                        <button type="button" id="btn-code" class="toolbar-btn" title="Format as Code"><i
+                                data-lucide="code"></i></button>
+                        <button type="button" id="btn-quote" class="toolbar-btn" title="Blockquote"><i
+                                data-lucide="quote"></i></button>
+                        <div class="toolbar-divider"></div>
+                        <button type="button" id="btn-list" class="toolbar-btn" title="List"><i
+                                data-lucide="list"></i></button>
+                    </div>
+                    <div class="toolbar-right">
+                        <button type="button" id="btn-toggle-format" class="toolbar-btn btn-text" title="Formatting">
+                            Aa <i data-lucide="chevron-down" class="chevron-icon"></i>
+                        </button>
+                        <div class="toolbar-divider"></div>
+                        <input type="file" id="image-input" accept="image/*" class="hidden">
+                        <button type="button" id="btn-attach" class="toolbar-btn" title="Attach Image"><i
+                                data-lucide="paperclip"></i></button>
+                        <button type="button" id="btn-emoji" class="toolbar-btn" title="Emoji"><i
+                                data-lucide="smile"></i></button>
+                        <button type="submit" id="btn-send" class="toolbar-btn-send" title="Send message"><i
+                                data-lucide="send"></i></button>
+                    </div>
+                </div>
+            </form>
+            <div class="emoji-picker-container hidden" id="emoji-picker-container">
+                <emoji-picker class="dark"></emoji-picker>
+            </div>
+        </div>
+
+        <div class="privacy-footer">
+            since we don't have any database, we don't store any of your data! Once you refresh the page, all the chat
+            will be gone forever. Enjoy the moment!
+        </div>
+    </main>
+
+    <!-- Lightbox for Fullscreen Image Viewing -->
+    <div id="lightbox" class="lightbox hidden">
+        <button id="lightbox-close" class="lightbox-close" title="Close">
+            <i data-lucide="x"></i>
+        </button>
+        <img id="lightbox-image" class="lightbox-image" src="" alt="Fullscreen image">
+    </div>
+
+    <script src="app.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
+</body>
+
+</html>
