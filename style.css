@@ -1122,3 +1122,62 @@ emoji-picker {
     background: transparent;
     max-width: 800px;
 }
+
+/* Responsive Design for Mobile Devices */
+@media (max-width: 768px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        padding-bottom: 24px;
+    }
+    
+    .app-container {
+        padding: 0;
+        height: auto;
+        min-height: 100vh;
+    }
+    
+    .product-mockup-card-dark {
+        border-radius: 0;
+        border: none;
+        padding: 12px;
+        height: 100vh;
+        max-height: none;
+    }
+    
+    .feature-card {
+        margin: 16px;
+        width: auto;
+    }
+    
+    .rich-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .toolbar-left, .toolbar-right {
+        flex-wrap: wrap;
+    }
+    
+    .privacy-footer {
+        font-size: 10px;
+        padding: 16px;
+        margin-top: 8px;
+    }
+
+    emoji-picker {
+        width: 100%;
+        height: 300px;
+    }
+    
+    .emoji-picker-container {
+        width: calc(100% - 24px);
+        right: 12px;
+        bottom: 120px;
+    }
+    
+    .messages-container {
+        padding-bottom: 20px;
+    }
+}
