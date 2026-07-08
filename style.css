@@ -1,7 +1,7 @@
 :root {
-    /* Brand & Accent */
-    --colors-primary: #cc785c;
-    --colors-primary-active: #a9583e;
+    /* Brand & Accent (Claude style) */
+    --colors-primary: #D97757;
+    --colors-primary-active: #C16345;
     --colors-primary-disabled: #e6dfd8;
     
     /* Surface */
@@ -47,7 +47,7 @@ body.dark-theme {
 }
 
 body.dark-theme .spike-mark {
-    color: var(--colors-on-dark);
+    color: var(--colors-primary);
 }
 
 body.dark-theme .product-mockup-card-dark {
@@ -213,7 +213,7 @@ emoji-picker {
 }
 
 .spike-mark {
-    color: var(--colors-ink);
+    color: var(--colors-primary);
     margin-bottom: 12px;
 }
 
